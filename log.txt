@@ -1,0 +1,8 @@
+docs: wide 1440/1440
+home-phone: "Draw a Pedal 44, Open a Finished One 44, Open This Circuit 0, Open This Circuit 46, Open This Circuit 0, Open This Circuit 0, Open the Editor 44, Install the CLI 44, Connect an Agent 44, Clean Boost 44, Mid-Hump Overdrive 44, Hard-Clip Distortion 44, Two-Transistor Fuzz 44, Octave-Up Fuzz 44, Tube Preamp 44, All the Circuits 44, SpiceSharp 46, MIT license 44, Source 44, Axel 44"
+home-phone-top: wide 390/390
+home-dark: wide 1440/1440
+home-top: wide 1440/1440
+home: wide 1440/1440
+home-phone: wide 390/390
+home-tablet: wide 1024/1024
