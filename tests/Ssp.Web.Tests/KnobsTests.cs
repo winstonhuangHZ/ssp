@@ -108,4 +108,30 @@ public class KnobsTests : BunitContext
         lock (changes) Assert.Single(changes);
         Assert.Contains("* ssp:knob RV1 log 1", changes[0]);
     }
+
+    [Fact]
+    public void LibrarySlidersShowTheirFunctionAndKeepTheirPartNumber()
+    {
+        var knobs = Render<Knobs>(p => p.Add(c => c.Netlist, Circuit("library", "overdrive-808.cir")));
+        var sliders = knobs.FindAll(".knobs input[type=range]");
+        Assert.Equal(["Drive (RV1)", "Tone (RV2)", "Level (RV3)"], sliders.Select(s => s.GetAttribute("aria-label")));
+        Assert.Equal(["Drive", "Tone", "Level"], knobs.FindAll(".knob-name").Select(n => n.TextContent));
+        Assert.Equal("50%", sliders[0].GetAttribute("aria-valuetext"));
+        sliders[0].Input("0.07");
+        Assert.Equal("7%", knobs.Find(".knobs input").GetAttribute("aria-valuetext"));
+        Assert.Equal("Drive (RV1)", knobs.Find(".knobs input").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void ACustomCircuitUsesOnlyItsOwnLabels()
+    {
+        var netlist = Circuit("fixtures", "pot-lowpass.cir");
+        var knobs = Render<Knobs>(p => p.Add(c => c.Netlist, netlist));
+        Assert.Equal("RV1", knobs.Find("input").GetAttribute("aria-label"));
+        var labelled = "* control: rv1 Low cut\r\n" + netlist;
+        var moved = Knobs.Turn(labelled, "RV1", 0.4);
+        knobs.Render(p => p.Add(c => c.Netlist, moved));
+        Assert.Equal("Low cut (RV1)", knobs.Find("input").GetAttribute("aria-label"));
+        Assert.Equal("40%", knobs.Find("input").GetAttribute("aria-valuetext"));
+    }
 }

@@ -126,4 +126,11 @@ public class CanvasKnobTests : BunitContext
 
         Assert.Equal(0.9, Position(Assert.Single(seen).Netlist), 6);
     }
+
+    [Fact]
+    public void ACanvasKnobUsesTheSameControlNameAsItsSlider()
+    {
+        var editor = Editor("* control: RV1 Level\n" + Pot, []);
+        Assert.Equal("Level (RV1)", editor.Find(".knob[data-ref=RV1]").GetAttribute("aria-label"));
+    }
 }

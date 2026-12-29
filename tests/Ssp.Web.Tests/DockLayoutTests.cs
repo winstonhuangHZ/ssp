@@ -270,4 +270,55 @@ public class DockLayoutTests : BunitContext
         page.Find($".dock-menu-btn[data-panel={panel}]").Click();
         page.FindAll(".dock-menu button")[^1].Click();
     }
+
+    [Fact]
+    public void EachTabListHasOneTabStopAndOnlyTabs()
+    {
+        var page = Open(this, null);
+        var lists = page.FindAll("[role=tablist]");
+        Assert.Equal(2, lists.Count);
+        foreach (var list in lists)
+        {
+            Assert.NotEmpty(list.GetAttribute("aria-label") ?? "");
+            Assert.Single(list.QuerySelectorAll("[tabindex='0']"));
+            foreach (var tab in list.QuerySelectorAll("button"))
+            {
+                Assert.Equal("tab", tab.GetAttribute("role"));
+                var selected = tab.GetAttribute("aria-selected") == "true";
+                Assert.Equal(selected ? "0" : "-1", tab.GetAttribute("tabindex"));
+                var panel = page.Find("#" + tab.GetAttribute("aria-controls"));
+                Assert.Equal(tab.GetAttribute("data-panel"), panel.GetAttribute("data-panel"));
+                Assert.Equal(!selected, panel.HasAttribute("hidden"));
+            }
+        }
+    }
+
+    [Fact]
+    public void ArrowKeysWrapWithinOneGroupAndHomeAndEndGoToItsEdges()
+    {
+        var page = Open(this, null);
+        void Move(string from, string key, string to)
+        {
+            page.Find($".dock-tab[data-panel={from}]").KeyDown(new KeyboardEventArgs { Key = key });
+            Assert.Equal("0", page.Find($".dock-tab[data-panel={to}]").GetAttribute("tabindex"));
+            Assert.False(page.Find($".dock-panel[data-panel={to}]").HasAttribute("hidden"));
+            Assert.Equal("true", page.Find(".dock-tab[data-panel=plots]").GetAttribute("aria-selected"));
+        }
+
+        Move("clip", "ArrowLeft", "text");
+        Move("text", "ArrowRight", "clip");
+        Move("clip", "ArrowRight", "knobs");
+        Move("knobs", "End", "text");
+        Move("text", "Home", "clip");
+    }
+
+    [Fact]
+    public void SplittersReportTheirPositionWithinTheSplit()
+    {
+        var page = Open(this, null);
+        Assert.Equal("70", page.Find(".dock-splitter.row").GetAttribute("aria-valuenow"));
+        Assert.Equal("38", page.Find(".dock-splitter.column").GetAttribute("aria-valuenow"));
+        page.Find(".dock-splitter.column").KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
+        Assert.Equal("43", page.Find(".dock-splitter.column").GetAttribute("aria-valuenow"));
+    }
 }
