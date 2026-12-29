@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Bunit;
 using Ssp.DocsGen;
@@ -78,18 +79,41 @@ public partial class HomeTests : BunitContext
     }
 
     [Fact]
-    public void EachSoundHasAFileAWaveAndALineAboutIt()
+    public void EachSoundHasAudioAScaleAndALineAboutIt()
     {
         var page = Render<Home>();
         var sounds = page.FindAll("button[data-sound]").Select(b => b.GetAttribute("data-sound")!).ToList();
 
-        Assert.Equal(["dry", "boost", "overdrive", "distortion", "fuzz"], sounds);
+        Assert.Equal(["dry", "boost", "overdrive", "distortion", "fuzz", "compressor", "eq", "gate",
+            "wah", "swell", "tremolo", "phaser"], sounds);
         Assert.Equal(sounds, page.FindAll("[data-about]").Select(p => p.GetAttribute("data-about")));
-        Assert.All(sounds, s =>
+        using var levels = JsonDocument.Parse(File.ReadAllText(Path.Combine(Wwwroot, "demo", "levels.json")));
+        Assert.Equal(sounds.Order(), levels.RootElement.EnumerateObject().Select(p => p.Name).Order());
+        foreach (var sound in sounds)
         {
-            Assert.True(new FileInfo(Path.Combine(Wwwroot, "demo", s + ".mp3")).Length > 10_000, $"{s}.mp3");
-            Assert.StartsWith("<svg", File.ReadAllText(Path.Combine(Wwwroot, "demo", s + ".svg")).TrimStart());
-        });
+            Assert.True(new FileInfo(Path.Combine(Wwwroot, "demo", sound + ".mp3")).Length > 10_000, $"{sound}.mp3");
+            var gain = levels.RootElement.GetProperty(sound).GetDouble();
+            Assert.True(double.IsFinite(gain) && gain > 0, $"Invalid listening gain for {sound}");
+            if (sound != "dry") Assert.Single(page.FindAll($"[data-about='{sound}'] a[href^='editor#']"));
+        }
+    }
+
+    [Fact]
+    public void ScopeIsAvailableBeforeAndAfterTheAppStarts()
+    {
+        var index = File.ReadAllText(Path.Combine(Wwwroot, "index.html"));
+        var home = Render<Home>();
+        var section = home.Find(".hear");
+        Assert.NotNull(section.QuerySelector("canvas[role=img][aria-label]"));
+        Assert.NotNull(section.QuerySelector("input[type=range][aria-label]"));
+        Assert.NotNull(section.QuerySelector("button[data-scale]"));
+        var source = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Ssp.Web", "Pages", "Home.razor"));
+        static string Scope(string html)
+        {
+            var start = html.IndexOf("<section class=\"hear\"", StringComparison.Ordinal);
+            return Regex.Replace(html[start..html.IndexOf("</section>", start, StringComparison.Ordinal)], @"\s+", " ");
+        }
+        Assert.Equal(Scope(source), Scope(index));
     }
 
     [Fact]
