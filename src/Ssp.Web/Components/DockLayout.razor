@@ -34,15 +34,21 @@
     {
         @if (!Bare(group))
         {
-        <div class="dock-tabs" role="tablist" style="@Strip(rect)" @key="group">
-            @foreach (var panel in group.Panels)
-            {
-                var shown = panel == group.ActivePanel;
-                <span class="dock-tab-item" @key="panel">
+        <div class="dock-tabs" style="@Strip(rect)" @key="group">
+            <div class="dock-tab-list" role="tablist" aria-label="@string.Join(", ", group.Panels.Select(Title))">
+                @foreach (var panel in group.Panels)
+                {
+                    var shown = panel == group.ActivePanel;
                     <button type="button" role="tab" class="dock-tab" data-panel="@panel" aria-selected="@(shown ? "true" : "false")"
+                            aria-controls="dock-panel-@panel" tabindex="@(shown ? 0 : -1)" @key="panel"
                             draggable="true" title="@KeyHelp" @ref="tabs[panel]"
                             @onclick="() => Show(panel)" @ondblclick="() => Close(panel)" @onkeydown="e => Key(panel, e)"
                             @ondragstart="() => StartDrag(panel)" @ondragend="EndTabDrag">@Title(panel)</button>
+                }
+            </div>
+            @foreach (var panel in group.Panels)
+            {
+                <span class="dock-actions" @key="panel" hidden="@(panel != group.ActivePanel)">
                     <button type="button" class="dock-menu-btn" data-panel="@panel" aria-expanded="@(menu == panel ? "true" : "false")" aria-label="Dock @Title(panel)" title="Dock @Title(panel)" @ref="menuButtons[panel]"
                             @onpointerdown:stopPropagation="true" @onclick="() => ToggleMenu(panel)">▾</button>
                     <button type="button" class="dock-close" aria-label="Hide @Title(panel)" title="Hide @Title(panel)" @onclick="() => Close(panel)">×</button>
@@ -95,14 +101,15 @@
     {
         var row = handle.Direction == SplitDirection.Row;
         <div class="dock-splitter @(row ? "row" : "column")" role="separator" tabindex="0"
-             aria-orientation="@(row ? "vertical" : "horizontal")" aria-label="Resize"
+             aria-orientation="@(row ? "vertical" : "horizontal")" aria-label="@(row ? "Resize columns" : "Resize rows")"
+             aria-valuenow="@SplitPercent(handle)"
              style="@Splitter(handle)"
              @onpointerdown="e => StartResize(handle, e)" @onkeydown="e => ResizeKey(handle, e)"></div>
     }
 </div>
 
 @code {
-    const string KeyHelp = "Alt+Shift+Arrow: dock at an edge. Alt+Shift+M: move to the next group.";
+    const string KeyHelp = "Left and right arrows: switch tabs. Enter: focus the panel. Alt+Shift+Arrow: dock at an edge. Alt+Shift+M: move to the next group.";
 
     // NOTE: A keyboard resize moves a border by this fraction of its split.
     const double KeyStep = 0.05;
@@ -286,7 +293,16 @@
 
     async Task Close(string panel)
     {
+        var group = model.GroupOf(panel);
         model.Close(panel);
+        if (group is not null && group.Panels.Count > 0 && !Bare(group))
+        {
+            focus = group.ActivePanel;
+        }
+        else
+        {
+            await panelsButton.FocusAsync();
+        }
         await Save();
     }
 
@@ -309,6 +325,25 @@
 
     async Task Key(string panel, KeyboardEventArgs e)
     {
+        if (!e.AltKey && !e.ShiftKey && !e.CtrlKey && !e.MetaKey && model.GroupOf(panel) is { } group)
+        {
+            var count = group.Panels.Count;
+            var index = group.Panels.IndexOf(panel);
+            var next = e.Key switch
+            {
+                "ArrowLeft" => (index + count - 1) % count,
+                "ArrowRight" => (index + 1) % count,
+                "Home" => 0,
+                "End" => count - 1,
+                _ => -1,
+            };
+            if (next >= 0)
+            {
+                focus = group.Panels[next];
+                await Show(focus);
+            }
+            return;
+        }
         if (!e.AltKey || !e.ShiftKey)
         {
             return;
@@ -605,6 +640,15 @@
 
     static string FloatGrip(DockFloat window, int layer) =>
         $"left: calc({Percent(window.Rect.Left + window.Rect.Width)} - 1rem); top: calc({Percent(window.Rect.Top + window.Rect.Height)} - 1rem); z-index: {FloatLayer + (2 * layer) + 1};";
+
+    static int SplitPercent(DockHandle handle)
+    {
+        var rect = handle.Split;
+        var fraction = handle.Direction == SplitDirection.Row
+            ? (handle.Position - rect.Left) / rect.Width
+            : (handle.Position - rect.Top) / rect.Height;
+        return (int)Math.Round(fraction * 100);
+    }
 
     static string Splitter(DockHandle handle) => handle.Direction == SplitDirection.Row
         ? $"left: {Percent(handle.Position)}; top: {Percent(handle.Split.Top)}; height: {Percent(handle.Split.Height)};"

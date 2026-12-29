@@ -12,6 +12,15 @@ export function bounds(element) {
 
 // Sets drag data on a tab. Firefox starts no drag without it.
 export function allowDrag(element) {
+    // Blazor handles tab selection. Stop the browser from scrolling the strip at the same time.
+    element.addEventListener("keydown", e => {
+        if (e.altKey || e.shiftKey || e.ctrlKey || e.metaKey || !e.target.matches(".dock-tab")) return;
+        if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) e.preventDefault();
+        if (e.key === "Enter" && e.target.getAttribute("aria-selected") === "true") {
+            e.preventDefault();
+            document.getElementById(e.target.getAttribute("aria-controls"))?.focus();
+        }
+    });
     element.addEventListener("dragstart", e => {
         const tab = e.target.closest?.(".dock-tab");
         if (tab) {

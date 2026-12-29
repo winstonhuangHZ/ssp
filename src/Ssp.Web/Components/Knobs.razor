@@ -8,16 +8,37 @@
 {
     <section class="knobs">
         <h2>Knobs</h2>
-        <p class="panel-hint">Move a slider to change the part. The circuit runs again.</p>
+        @if (knobs.Count > 0)
+        {
+            <p class="panel-hint">Drag a slider or use the arrow keys for 1% steps.</p>
+        }
         @for (var i = 0; i < knobs.Count; i++)
         {
             var index = i;
             var knob = knobs[index];
+            var name = names.GetValueOrDefault(knob.Part);
+            var angle = Number(270 * knob.Position - 135);
             <label class="knob">
-                <span class="part">@knob.Part</span>
-                <input type="range" min="0" max="1" step="0.01" value="@Number(knob.Position)" @oninput="e => Move(index, e)" />
-                <span class="taper">@knob.Taper</span>
-                <span class="position">@Percent(knob.Position)</span>
+                <svg class="knob-dial" aria-hidden="true" viewBox="-25 -25 50 50">
+                    @for (var tick = -5; tick <= 5; tick++)
+                    {
+                        <path d="M0 -20 V-24" stroke="currentColor" stroke-width="@(tick % 5 == 0 ? 2 : 1)" transform="rotate(@(tick * 27))" />
+                    }
+                    <circle r="17" fill="currentColor" />
+                    <path d="M0 -5 V-15" stroke="var(--ground)" stroke-width="3" transform="rotate(@angle)" />
+                </svg>
+                <span class="knob-caption">
+                    @if (name is not null)
+                    {
+                        <span class="knob-name">@name</span>
+                    }
+                    <span class="part">@knob.Part</span>
+                    <span class="taper">@knob.Taper</span>
+                </span>
+                <span class="position" aria-hidden="true">@Percent(knob.Position)</span>
+                <input type="range" min="0" max="1" step="0.01" value="@Number(knob.Position)"
+                       aria-label="@ControlNames.Label(knob.Part, name)" aria-valuetext="@Percent(knob.Position)"
+                       @oninput="e => Move(index, e)" />
             </label>
         }
         @foreach (var (part, throws, position) in switches)
@@ -52,6 +73,7 @@ else
 
     string? seen;
     List<KnobDirective> knobs = [];
+    Dictionary<string, string> names = [];
     List<(string Part, int Throws, int Position)> switches = [];
     CancellationTokenSource? pending;
 
@@ -64,6 +86,7 @@ else
         seen = Netlist;
         var directives = DirectiveParser.Parse(Netlist).Directives;
         knobs = directives.Knobs.ToList();
+        names = knobs.Count == 0 ? [] : ControlNames.Read(Netlist);
         // NOTE: The count of throws is the count of switch resistors, so a netlist with a switch is loaded.
         var circuit = directives.Switches.Count > 0 ? NetlistLoader.Load(Netlist) : null;
         switches = directives.Switches.Select(s => (s.Part, Throws: circuit is null ? 0 : Ssp.Core.Parts.Switch.Throws(circuit, s.Part), s.Position))

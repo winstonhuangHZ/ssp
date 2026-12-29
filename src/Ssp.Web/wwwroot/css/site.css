@@ -87,8 +87,16 @@ body:not(:has(.editor)) { padding: 0 var(--m); }
 .foot p:last-child { margin-left: auto; }
 
 /* The editor is one screen high. The bar is its top row, and on a wide screen the project's name stands in it. */
-body:has(.editor) { --m: 0.5rem; }
-body:has(.editor) .bar { margin: 0; }
+/* Reserve the editor bar while WebAssembly loads. The route can change after the app starts. */
+.opening-editor body:not(:has(main.app)) { padding: 0; }
+.opening-editor #app > main:not(.app) { padding-inline: 0.5rem; min-height: calc(100dvh - var(--bar)); }
+.opening-editor body:not(:has(main.app)), body:has(.editor) { --m: 0.5rem; }
+:is(.opening-editor body:not(:has(main.app)), body:has(.editor)) .bar nav a {
+    min-width: 2.75rem;
+    justify-content: center;
+}
+:is(.opening-editor body:not(:has(main.app)), body:has(.editor)) .bar nav a[href="gallery"] { min-width: 3.5rem; }
+.opening-editor body:not(:has(main.app)) .bar, body:has(.editor) .bar { margin: 0; }
 body:has(.editor) > .foot { display: none; }
 body:has(.editor) .bar a[href="editor"] { text-decoration: none; }
 .editor { height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); }
@@ -102,6 +110,7 @@ body:has(.editor) .bar a[href="editor"] { text-decoration: none; }
 
 /* On a phone the name of the project stands in the bar too, in the place of the page that is open. */
 @media (max-width: 48rem) and (orientation: portrait) {
+    .opening-editor body:not(:has(main.app)) .bar a[href="editor"],
     body:has(.editor) .bar a[href="editor"], .project-state { display: none; }
     body .editor { padding: 0 0.5rem; }
     .editor > .project-bar { position: absolute; z-index: 21; top: 0; left: 3.25rem; right: calc(8.25rem + 0.5rem); height: var(--bar); margin: 0; }

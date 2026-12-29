@@ -16,6 +16,8 @@ The netlist is the source of truth. The schematic is a drawing of it. A change i
 netlist, and a change in the netlist redraws the schematic. The name of the project and the Projects list
 are at the top.
 
+Press 150% to read small labels on a large circuit. Press Fit to see the whole circuit again.
+
 ### Arrange the panels
 
 On a wide screen each panel beside the schematic has a tab. Drag a tab to move its panel. Outlines show the places where you can
@@ -28,7 +30,10 @@ You can also press ▾ beside the tab that shows. The Dock menu has these choice
 | With Schematic, With Results, and so on | Makes the panel a tab beside that panel. |
 | Float | Puts the panel in a window over the layout. |
 
-Press × beside a tab to hide its panel. Press Panels, then its name, to show it again.
+Use Left and Right to switch tabs in a group. Home and End select the first and last tabs.
+Press Enter to focus the panel. Press Tab to reach its controls.
+
+Press × at the end of the row to hide the selected panel. Press Panels, then its name, to show it again.
 Reset layout, in the same menu, puts each panel back.
 
 On a phone there are no groups and no edges. Tap a name in the panel bar to open that panel. Tap it again to
@@ -107,6 +112,9 @@ are logarithmic in frequency.
 Compare plots the gain for a list of values of one part. Pick a part, type values such as `1k, 4k7, 10k`, and
 press Compare. Freeze keeps a result on the plot while you change the circuit.
 Knobs shows a slider for each `* ssp:knob` line and a button group for each switch.
+Use the arrow keys to adjust a slider in 1% steps.
+Add a comment such as `* control: RV1 Drive` to name a knob.
+The panel keeps the part number beside the name. The schematic uses the same name for screen readers.
 
 ### Listen
 

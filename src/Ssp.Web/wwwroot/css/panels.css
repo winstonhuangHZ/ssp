@@ -1,0 +1,55 @@
+/* Keep the two actions still when the user selects a different tab. */
+.dock-tab-list { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.dock-tab { flex: none; min-height: 2rem; padding-inline: clamp(0.5rem, 0.9vw, 0.75rem); cursor: grab; }
+.dock-tab:active { cursor: grabbing; }
+.dock-actions:not([hidden]) { display: flex; border-left: var(--u) solid var(--rule); }
+.dock-close, .dock-menu-btn { padding: 0 0.25rem; min-width: 2rem; min-height: 2rem; }
+.dock-panel:focus-visible { outline-offset: -3px; }
+.dock-tabs button:focus-visible, .palette button:focus-visible, .panel-bar button:focus-visible,
+.schematic-tools button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (hover: hover) {
+    :is(.dock-tabs, .schematic-tools, .palette, .panel-bar, .schematic-zoom) button:hover:not(:disabled, :active, [aria-selected="true"], [aria-pressed="true"], [aria-expanded="true"], .run) { background: var(--well); }
+}
+
+.amp-stack, .knobs { display: flex; flex-direction: column; gap: 0.5rem; }
+.amp-stage { display: flex; flex-direction: column; gap: 0.125rem; }
+.amp-stage select { width: 100%; } .virtual-amp summary { cursor: pointer; } .amp-netlist { width: 100%; }
+/* The dial follows the same 270 degree arc as the schematic. Only the native slider receives input. */
+.knobs { gap: 0; container-type: inline-size; }
+.knobs .knob {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.375rem;
+    border-top: var(--u) solid var(--rule);
+}
+.knob-dial { grid-row: span 2; width: 3rem; height: 3rem; }
+.knob-caption { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; overflow-wrap: anywhere; }
+.knob-caption .taper, .knob-name + .part { color: var(--dim); }
+.knobs .knob input { grid-column: 2 / -1; width: 100%; min-width: 0; height: 2rem; margin: 0; cursor: pointer; }
+.knobs .knob:focus-within { border-color: var(--ink); }
+@container (max-width: 17rem) {
+    .knobs .knob { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+    .knob-dial { display: none; }
+    .knobs .knob input { grid-column: 1 / -1; }
+}
+.sample-picker :is(input, select) { min-height: 2.25rem; min-width: 0; max-width: 100%; }
+.sample-picker select { flex: 1 1 10rem; }
+.sample-picker { margin-block: 0.75rem; }
+.dock-panel .clip-player > button { min-height: 2.25rem; margin: 0 0.25rem 0.375rem 0; }
+.dock-panel .clip-player > .clip-play { padding-inline: 1.25rem; background: var(--ink); color: var(--ground); text-decoration: none; }
+.dock-panel .clip-player > .clip-play:disabled { background: var(--well); color: var(--dim); }
+.dock-panel[data-panel="clip"], .dock-panel[data-panel="knobs"] { padding: 0.5rem 1rem; }
+@media (pointer: coarse) {
+    .dock-layout { --dock-tab-height: 3rem; }
+    .dock-tab, .dock-close, .dock-menu-btn { min-height: 2.75rem; min-width: 2.75rem; }
+    .sample-picker :is(input, select), .knobs .knob input, .dock-panel .clip-player > button { min-height: 2.75rem; }
+}
+@media (forced-colors: active) {
+    .dock-tab[aria-selected="true"], .panel-bar button[aria-pressed="true"] { border-bottom: 3px solid Highlight; }
+    .knob-dial path:last-child { stroke: Canvas; }
+}
+.knobs .switch { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.knobs .switch .part { width: 4rem; }
+.knobs .position { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }

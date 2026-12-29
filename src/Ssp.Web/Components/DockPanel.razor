@@ -2,7 +2,7 @@
    its components again, so they keep their state. *@
 @if (Layout.Body(Id) is { } body)
 {
-    <section class="dock-panel" role="tabpanel" data-panel="@Id" aria-label="@Title" style="@body.Style" hidden="@(!body.Shown)">
+    <section class="dock-panel" role="tabpanel" id="dock-panel-@Id" tabindex="-1" data-panel="@Id" aria-label="@Title" style="@body.Style" hidden="@(!body.Shown)">
         <h2 class="dock-panel-title">@Title</h2>
         @ChildContent
     </section>

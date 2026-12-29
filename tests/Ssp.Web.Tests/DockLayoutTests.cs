@@ -294,22 +294,22 @@ public class DockLayoutTests : BunitContext
     }
 
     [Fact]
-    public void ArrowKeysWrapWithinOneGroupAndHomeAndEndGoToItsEdges()
+    public async Task ArrowKeysWrapWithinOneGroupAndHomeAndEndGoToItsEdges()
     {
         var page = Open(this, null);
-        void Move(string from, string key, string to)
+        async Task Move(string from, string key, string to)
         {
-            page.Find($".dock-tab[data-panel={from}]").KeyDown(new KeyboardEventArgs { Key = key });
+            await page.InvokeAsync(() => page.Find($".dock-tab[data-panel={from}]").KeyDown(new KeyboardEventArgs { Key = key }));
             Assert.Equal("0", page.Find($".dock-tab[data-panel={to}]").GetAttribute("tabindex"));
             Assert.False(page.Find($".dock-panel[data-panel={to}]").HasAttribute("hidden"));
             Assert.Equal("true", page.Find(".dock-tab[data-panel=plots]").GetAttribute("aria-selected"));
         }
 
-        Move("clip", "ArrowLeft", "text");
-        Move("text", "ArrowRight", "clip");
-        Move("clip", "ArrowRight", "knobs");
-        Move("knobs", "End", "text");
-        Move("text", "Home", "clip");
+        await Move("clip", "ArrowLeft", "text");
+        await Move("text", "ArrowRight", "clip");
+        await Move("clip", "ArrowRight", "knobs");
+        await Move("knobs", "End", "text");
+        await Move("text", "Home", "clip");
     }
 
     [Fact]

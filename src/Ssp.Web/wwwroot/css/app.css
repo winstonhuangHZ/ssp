@@ -29,14 +29,11 @@ h1[tabindex="-1"]:focus-visible, .editor:focus { outline: none; }
 .compare table.series th[scope="row"], .compare table.series thead th:first-child { text-align: left; }
 .compare table.series tr.frozen { opacity: 0.6; }
 /* NOTE: The dock tree places each tab strip, panel and splitter in percent. The splitter is the line between two panels. Drop zones show while a tab is dragged. */
-.dock-layout { --dock-tab-height: 2rem; position: relative; height: calc(100vh - 7rem); min-height: 30rem; margin-top: 0.5rem; }
+.dock-layout { --dock-tab-height: 2.5rem; position: relative; height: calc(100vh - 7rem); min-height: 30rem; margin-top: 0.5rem; }
 .dock-layout.resizing { user-select: none; }
 .dock-tabs { z-index: 1; position: absolute; box-sizing: border-box; height: var(--dock-tab-height); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; border-bottom: var(--u) solid var(--rule); }
-.dock-tab-item { display: flex; white-space: nowrap; }
-/* NOTE: Only the tab that shows has its two controls: ▾ to move the panel, × to hide it. */
-.dock-tab { cursor: grab; } .dock-tab:active { cursor: grabbing; } .dock-tab-item:not(:has([aria-selected="true"])) :is(.dock-menu-btn, .dock-close) { display: none; }
-.dock-close, .dock-menu-btn { padding: 0 0.25rem; min-width: 1.5rem; } .dock-menu { position: absolute; z-index: 10; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; padding: 0.25rem; background: var(--bg); border: 1px solid; }
-.dock-panel { position: absolute; box-sizing: border-box; overflow: auto; padding: 0.75rem 0.5rem; scrollbar-width: thin; background: var(--bg); } .dock-panel > section:not(.bode, .impedance, .noise) > h2:first-child, .virtual-amp .clip-source, .virtual-amp .clip-player .panel-hint, .virtual-amp h2, .amp-sample { display: none; } .dock-panel section > button { padding: 0; margin-right: calc(16 * var(--u)); } .dock-panel section > button:is([aria-pressed="true"], :active) { padding: 0 calc(8 * var(--u)); } .dock-panel p { margin: 0.5rem 0; } .sample-picker label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; } /* NOTE: A plot in the dock scales to fit its panel, so the bottom dock shows the first plot whole (#343). */ .dock-panel[data-panel="plots"] { container-type: size; } .dock-panel[data-panel="plots"] h2 { margin: 0 0 0.25rem; } .dock-panel[data-panel="plots"] .line-chart { width: auto; max-width: 100%; max-height: calc(100cqh - 2.75rem); }
+.dock-menu { position: absolute; z-index: 10; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; padding: 0.25rem; background: var(--bg); border: 1px solid; }
+.dock-panel { position: absolute; box-sizing: border-box; overflow: auto; padding: 0.75rem 0.5rem; scrollbar-width: thin; background: var(--bg); } .dock-panel > section:not(.bode, .impedance, .noise) > h2:first-child, .virtual-amp .clip-source, .virtual-amp .clip-player .panel-hint, .virtual-amp h2, .amp-sample { display: none; } .dock-panel section > button { padding-inline: 0.5rem; } .dock-panel p { margin: 0.5rem 0; } .sample-picker label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; } /* NOTE: A plot in the dock scales to fit its panel, so the bottom dock shows the first plot whole (#343). */ .dock-panel[data-panel="plots"] { container-type: size; } .dock-panel[data-panel="plots"] h2 { margin: 0 0 0.25rem; } .dock-panel[data-panel="plots"] .line-chart { width: auto; max-width: 100%; max-height: calc(100cqh - 2.75rem); }
 .dock-panel > textarea { box-sizing: border-box; width: 100%; height: 100%; resize: none; } .dock-panel-title { display: none; margin: 0 0 0.5rem; }
 .dock-splitter { position: absolute; z-index: 2; }
 .dock-splitter.row { width: 6px; transform: translateX(-3px); cursor: col-resize; } .dock-splitter.column { height: 6px; transform: translateY(-3px); cursor: row-resize; }
@@ -97,7 +94,7 @@ h1[tabindex="-1"]:focus-visible, .editor:focus { outline: none; }
 .schematic-tools .tool-group[aria-label="Parts"], .schematic-tools .tool-label { display: none; }
 /* NOTE: One row in the order of use: Run, the two steps back and forward, the tools, then the circuit as a whole. The group boxes stay for a reader. */
 .schematic-tools .toolbar { display: contents; } .schematic-tools .run { order: -1; } .schematic-tools > .tool-group { order: 1; } .schematic-tools > .tool-group[aria-label="Circuit"] { order: 2; } .schematic-tools .export-menu { order: 3; } .schematic-tools .start-here-button { order: 4; } .schematic-tools .toolbar-status { order: 5; }
-.schematic-tools button { flex: none; min-width: 0; white-space: nowrap; }
+.schematic-tools button { flex: none; min-height: 2rem; min-width: 0; white-space: nowrap; }
 .schematic-tools .live-line { order: 9; flex: 0 1 12rem; min-width: 5.5em; align-items: center; }
 .schematic-tools .toolbar-hint { white-space: nowrap; }
 /* NOTE: The Export menu holds the rarely used actions. Closed, it shows its button only. The parts list is a fixed sheet, so it shows either way. */
@@ -118,20 +115,13 @@ h1[tabindex="-1"]:focus-visible, .editor:focus { outline: none; }
 .toolbar-hint { margin-left: auto; }
 .panel-hint { margin: 0.25rem 0 0.5rem; }
 .run-errors { margin: 0 0 0.25rem; padding-left: 1.25rem; }
-.amp-stack, .knobs { display: flex; flex-direction: column; gap: 0.5rem; }
-.amp-stage { display: flex; flex-direction: column; gap: 0.125rem; }
-.amp-stage select { width: 100%; } .virtual-amp summary { cursor: pointer; } .amp-netlist { width: 100%; }
-.knob { display: grid; grid-template-columns: 4rem 1fr auto auto; gap: 0.5rem; align-items: center; }
-.switch { display: flex; gap: 0.5rem; align-items: center; }
-.switch .part { width: 4rem; }
-.knob .position { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
 .calculator-panel .input { display: flex; flex-direction: column; gap: 0.125rem; margin-bottom: 0.5rem; }
 /* NOTE: The palette is a narrow column at the left of the canvas: the search box, the groups, and the parts of the open group two in a row. It takes no canvas height and never scrolls the page. */
 .schematic-editor, .schematic-editor .schematic { position: relative; }
 .schematic-editor .schematic { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .schematic-body { display: flex; gap: 1rem; align-items: stretch; }
 .schematic-body .schematic { flex: 1; min-width: 0; min-height: 18rem; height: 60vh; margin: 0; padding: 0; overflow: hidden; }
-.palette { display: flex; flex-direction: column; gap: 0.25rem; flex: none; overflow-y: auto; } .palette-items { display: grid; grid-template-columns: repeat(2, 5rem); grid-auto-rows: min-content; gap: 0.25rem; flex: none; } .palette-head, .palette-groups { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; flex: none; } .palette-find { flex: none; width: 0; min-width: 100%; } /* NOTE: The browser draws its clear mark in blue. A tap on a group clears the text. */ .palette-find::-webkit-search-cancel-button { display: none; } @media (pointer: coarse) { .palette-group { min-width: 2.75rem; } .palette-group, .palette-find { min-height: 2.75rem; } } .palette-item[hidden] { display: none; } .palette-none { margin: 0; grid-column: span 2; white-space: nowrap; }
+.palette { display: flex; flex-direction: column; gap: 0.25rem; flex: none; overflow-y: auto; } .palette-items { display: grid; grid-template-columns: repeat(2, 5rem); grid-auto-rows: min-content; gap: 0.25rem; flex: none; } .palette-head, .palette-groups { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; flex: none; } .palette-find { flex: none; min-height: 2rem; width: 0; min-width: 100%; } /* NOTE: The browser draws its clear mark in blue. A tap on a group clears the text. */ .palette-find::-webkit-search-cancel-button { display: none; } @media (pointer: coarse) { .palette-group { min-width: 2.75rem; } .palette-group, .palette-find { min-height: 2.75rem; } } .palette-item[hidden] { display: none; } .palette-none { margin: 0; grid-column: span 2; white-space: nowrap; }
 .palette-item { display: flex; flex-direction: column; align-items: center; padding: 0.125rem; min-width: 0; user-select: none; -webkit-user-select: none; line-height: 1.1; }
 .palette-name { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: center; }
 .palette-symbol svg { display: block; width: 2.75rem; height: 1.5rem; }
@@ -139,7 +129,7 @@ h1[tabindex="-1"]:focus-visible, .editor:focus { outline: none; }
 .schematic-editor .schematic > svg { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; visibility: hidden; }
 .schematic-editor .schematic[data-view] > svg { visibility: visible; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)) scale(var(--z)); }
 /* NOTE: The zoom control is in the bottom right corner. Fit keeps the circuit above it. Floating boxes have a background so they read over the circuit. */
-.schematic-zoom { position: absolute; z-index: 1; bottom: 0; right: 0; display: flex; align-items: center; background: var(--bg); }
+.schematic-zoom { box-sizing: border-box; max-width: 100%; flex-wrap: wrap; border: var(--u) solid var(--rule); position: absolute; z-index: 1; bottom: 0; right: 0; display: flex; align-items: center; background: var(--bg); }
 .schematic-zoom .zoom-menu { position: absolute; bottom: 100%; right: 0; display: flex; flex-direction: column; margin-bottom: 0.25rem; padding: 0.25rem; background: var(--bg); border: 1px solid; white-space: nowrap; }
 .schematic-zoom button { min-width: 2rem; min-height: 2rem; padding: 0 0.25rem; }
 .schematic-zoom .zoom-level { width: 3.5rem; background: none; border: 0; box-sizing: border-box; text-align: center; font-variant-numeric: tabular-nums; }
@@ -208,14 +198,14 @@ body:has(.editor) { padding: 0; }
 .parts-list th, .parts-list td { padding: 0.2rem 0.5rem; text-align: left; }
 /* NOTE: The shortcut hint shows only where the row has room for it. The palette (Ctrl+K) and the sheet (?) work at any width. */
 @media (max-width: 100rem) { .schematic-tools .toolbar-hint { display: none; } }
-@media (min-width: 48.01rem) { .schematic-tools { overflow-x: visible; } }
+@media (min-width: 48.01rem) { .schematic-tools { flex-wrap: wrap; overflow-x: visible; } }
 /* NOTE: A finger needs 44 px. The ink of a control is lower than that, so two controls over each other stay apart. */
 @media (pointer: coarse) {
     :is(.schematic-tools, .project-bar, .palette-groups) button:is(:active, [aria-pressed="true"], [aria-expanded="true"], .run):not(:disabled) { background: linear-gradient(var(--ink), var(--ink)) 0 50% / 100% calc(28 * var(--u)) no-repeat; }
     button, .project-import, .virtual-amp summary { min-width: 2.75rem; min-height: 2.75rem; }
     .schematic-zoom button, .schematic-tools button, .projects-toggle, .project-name, .zoom-level, .open-netlist { min-width: 2.75rem; min-height: 2.75rem; }
     .palette-item, .schematic-editor .problem-item { min-height: 2.75rem; } .shortcut-sheet a, label:has(.show-internal) { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; } .calculator-panel select, .calculator-panel input, .calculator-panel .write { min-height: 2.75rem; box-sizing: border-box; }
-    .dock-close, .dock-tab, .dock-menu-btn, .dock-float-dock, .dock-bar button, .dock-menu button { min-width: 2.75rem; min-height: 2.75rem; }
+    .dock-float-dock, .dock-bar button, .dock-menu button { min-width: 2.75rem; min-height: 2.75rem; }
 }
 /* NOTE: On a narrow screen the schematic is the whole screen, the palette is two rows, and the bottom bar opens one other panel over it. */
 @media (max-width: 48rem), (max-height: 30rem) {
@@ -232,6 +222,7 @@ body:has(.editor) { padding: 0; }
     .editor > .dock-bar, .schematic-tools .toolbar-hint { display: none; }
     .editor > .dock-layout { position: relative; }
     .editor .dock-panel, .editor .dock-panel[hidden] { display: none; }
+    .editor:has(.sheet-hint) .dock-panel:not([data-panel="schematic"]) { padding-bottom: calc(24 * var(--u)); }
     .editor .dock-panel[data-panel="schematic"] { position: absolute; inset: 0 !important; display: flex; width: auto !important; margin: 0; height: auto !important; }
     .editor .dock-panel[data-panel="schematic"] .dock-panel-title { display: none; } /* NOTE: An open panel takes the lower 50 percent. The schematic ends above it, so the fit uses the part that the user sees (#382). */ .editor[data-sheet] .dock-panel[data-panel="schematic"] { bottom: 50% !important; }
     .editor[data-sheet="text"] .dock-panel[data-panel="text"], .editor[data-sheet="knobs"] .dock-panel[data-panel="knobs"], .editor[data-sheet="results"] .dock-panel[data-panel="results"],
@@ -239,5 +230,8 @@ body:has(.editor) { padding: 0; }
     .editor[data-sheet="compare"] .dock-panel[data-panel="compare"], .editor[data-sheet="clip"] .dock-panel[data-panel="clip"], .editor[data-sheet="monitor"] .dock-panel[data-panel="monitor"],
     .editor[data-sheet="amp"] .dock-panel[data-panel="amp"] { position: absolute; z-index: 5; inset: auto 0 0 0 !important; display: block; width: auto !important; height: 50% !important; margin: 0; overflow: auto; border-top: var(--u) solid var(--rule); }
     .panel-bar { display: flex; flex: none; flex-wrap: wrap; justify-content: space-between; border-top: var(--u) solid var(--rule); }
-    .panel-bar button { flex: none; padding: 0 calc(6 * var(--u)); min-width: 2.75rem; min-height: 2.75rem; } /* NOTE: The open tab is filled whole and its mark is a cross, so a second tap reads as close (#480). */ .editor .panel-bar button[data-panel][aria-pressed="true"] { background: var(--ink); } .panel-bar button[data-panel][aria-pressed="true"]::after { content: '×' / ''; margin-left: calc(6 * var(--u)); } .editor > .sheet-hint { display: block; flex: none; position: relative; z-index: 6; box-sizing: border-box; height: calc(20 * var(--u)); margin: calc(-20 * var(--u)) 0 0; line-height: calc(20 * var(--u)); overflow: hidden; white-space: nowrap; background: var(--bg); pointer-events: none; } /* NOTE: A phone in landscape has no height to spare, so the sheet takes the right half and the schematic the left half (#395). */ @media (min-aspect-ratio: 1/1) { .editor > .sheet-hint { margin-left: 50%; } .schematic-status { display: none; } .editor[data-sheet] .dock-panel[data-panel="schematic"] { right: 50% !important; bottom: 0 !important; } .editor[data-sheet] .dock-panel:not([data-panel="schematic"]) { inset: 0 0 0 auto !important; width: 50% !important; height: auto !important; } }
+    .panel-bar button { flex: none; padding: 0 calc(6 * var(--u)); min-width: 2.75rem; min-height: 2.75rem; } /* NOTE: The open tab is filled whole and its mark is a cross, so a second tap reads as close (#480). */ .editor .panel-bar button[data-panel][aria-pressed="true"] { background: var(--ink); } .panel-bar button[data-panel]::after { visibility: hidden; content: '×' / ''; margin-left: 0.25rem; }
+    .panel-bar button[data-panel][aria-pressed="true"]::after { visibility: visible; }
+    @media (max-width: 23rem) { .panel-bar button { padding-inline: 2px; } }
+    .editor > .sheet-hint { display: block; flex: none; position: relative; z-index: 6; box-sizing: border-box; height: calc(20 * var(--u)); margin: calc(-20 * var(--u)) 0 0; line-height: calc(20 * var(--u)); overflow: hidden; white-space: nowrap; background: var(--bg); pointer-events: none; } /* NOTE: A phone in landscape has no height to spare, so the sheet takes the right half and the schematic the left half (#395). */ @media (min-aspect-ratio: 1/1) { .editor > .sheet-hint { margin-left: 50%; } .schematic-status { display: none; } .editor[data-sheet] .dock-panel[data-panel="schematic"] { right: 50% !important; bottom: 0 !important; } .editor[data-sheet] .dock-panel:not([data-panel="schematic"]) { inset: 0 0 0 auto !important; width: 50% !important; height: auto !important; } }
 }

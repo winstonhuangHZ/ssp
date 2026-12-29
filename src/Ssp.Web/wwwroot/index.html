@@ -52,6 +52,7 @@
     <link rel="stylesheet" href="css/aesv.css" />
     <link rel="stylesheet" href="css/site.css" />
     <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/panels.css" />
     <link rel="stylesheet" href="css/print.css" media="print" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" href="favicon.png" sizes="32x32" />
@@ -59,7 +60,10 @@
     <meta name="theme-color" content="#161a1f" media="(prefers-color-scheme: dark)" />
     <script type="importmap"></script>
     <!-- NOTE: Every address gets this file. An address inside the app says that it is opening, and does not flash the landing page. -->
-    <script>if (location.pathname !== '/') document.documentElement.className = 'opening'</script>
+    <script>
+        if (location.pathname !== '/') document.documentElement.classList.add('opening');
+        if (location.pathname === '/editor') document.documentElement.classList.add('opening-editor');
+    </script>
 </head>
 
 <body class="substrate">

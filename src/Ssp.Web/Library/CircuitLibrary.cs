@@ -65,6 +65,16 @@ public static class CircuitLibrary
 
     static readonly ConcurrentDictionary<string, string> Shapes = new(StringComparer.Ordinal);
 
+    // Use the library labels after a value edit, but never assume that RV1 always means Drive.
+    internal static IReadOnlyList<string> KnobNames(string netlist)
+    {
+        var title = Title(netlist);
+        if (title is null) return [];
+        var pedal = All.FirstOrDefault(c => c.Title == title);
+        if (pedal is null || !References(pedal.Netlist).SetEquals(References(netlist))) return [];
+        return CircuitNotes.All.FirstOrDefault(n => n.FileName == pedal.FileName)?.KnobNames ?? [];
+    }
+
     // The first word of each line that is not a comment, a directive or a continuation: the part names of the netlist.
     static HashSet<string> References(string netlist) => netlist.Split('\n')
         .Select(l => l.Trim())

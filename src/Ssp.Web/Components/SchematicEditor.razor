@@ -225,7 +225,7 @@
                     var shown = turning is { } t && t.Reference == k.Reference ? t.Now : k.Position;
                     var (px, py) = KnobPointer(k.At, shown, KnobFace());
                     <g class="@(turning?.Reference == k.Reference ? "knob turning" : "knob")" data-ref="@k.Reference" role="slider" tabindex="0"
-                       aria-label="@k.Reference" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Round(shown * 100)" aria-valuetext="@KnobText(k, shown)"
+                       aria-label="@k.Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Round(shown * 100)" aria-valuetext="@KnobText(k, shown)"
                        @onpointerdown="e => KnobDown(k, e)" @onpointerdown:stopPropagation @onpointermove="KnobMove" @onpointermove:stopPropagation
                        @onpointerup="KnobUp" @onpointerup:stopPropagation @onpointercancel="KnobUp"
                        @onclick:stopPropagation @ondblclick="() => Turn(k.Reference, 0.5)" @ondblclick:stopPropagation
@@ -317,6 +317,7 @@
                 <input class="zoom-level" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Zoom level" value="@($"{(int)Math.Round(Zoom() * 100)}%")"
                        @onchange="ZoomTyped" @onkeydown:stopPropagation @onfocus="() => zoomMenu = false" />
                 <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in (+)" disabled="@(view is { Zoom: >= ViewTransform.MaxZoom })" @onclick="() => ZoomStep(ZoomStepFactor)">+</button>
+                <button type="button" data-zoom="detail" title="Read labels at 150% zoom" @onclick="() => ZoomLevel(1.5)">150%</button>
                 <button type="button" data-zoom="fit" title="Fit the circuit (0)" @onclick="FitView">Fit</button>
                 <button type="button" data-zoom="menu" aria-label="Zoom menu" aria-haspopup="menu" aria-expanded="@(zoomMenu ? "true" : "false")" @onclick="() => zoomMenu = !zoomMenu">&#9662;</button>
                 @if (zoomMenu)
@@ -358,7 +359,7 @@
     sealed record PartView(string Reference, Point Min, Point Max);
 
     // The knob of a pot on the canvas: its position, taper and total resistance.
-    sealed record KnobView(string Reference, Point At, double Position, string Taper, double Total);
+    sealed record KnobView(string Reference, string Label, Point At, double Position, string Taper, double Total);
 
     List<KnobView> knobs = [];
 
@@ -665,6 +666,7 @@
             switches.Add(new SwitchView(e.Reference, new Point(sx, sy), thrown.GetValueOrDefault(e.Reference), SchematicEdits.Throws(e.Kind!)));
         }
         var tuned = circuit.Directives.Knobs.GroupBy(k => k.Part, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var names = tuned.Count == 0 ? null : ControlNames.Read(netlist);
         foreach (var pot in elements.Where(e => e.Kind == "pot"))
         {
             if (!(placements.TryGetValue(pot.Reference, out var placement) || placements.TryGetValue(pot.Members[0], out placement))) continue;
@@ -674,7 +676,8 @@
             // NOTE: The knob sits over the right half of the track, beside the wiper lead.
             var (kx, ky) = SchematicRenderer.Place(placement, 48, -20);
             var total = circuit.Circuit.OfType<SpiceSharp.Components.Resistor>().Where(r => pot.Members.Contains(r.Name, StringComparer.OrdinalIgnoreCase)).Sum(r => r.Parameters.Resistance.Value);
-            knobs.Add(new KnobView(pot.Reference, new Point(kx, ky), knob.Position, knob.Taper, total));
+            var label = ControlNames.Label(pot.Reference, names?.GetValueOrDefault(pot.Reference));
+            knobs.Add(new KnobView(pot.Reference, label, new Point(kx, ky), knob.Position, knob.Taper, total));
         }
         // NOTE: #338: where two outlines overlap, the last rect gets the pointer. The rects go in the order that the
         // schematic draws the parts, so a drag picks the part on top.
@@ -1969,7 +1972,7 @@
     }
 
     static string KnobText(KnobView k, double position) =>
-        $"{k.Reference} {position.ToString("0%", CultureInfo.InvariantCulture)} {Knobs.TaperName(k.Taper)}, " +
+        $"{k.Label} {position.ToString("0%", CultureInfo.InvariantCulture)} {Knobs.TaperName(k.Taper)}, " +
         $"{SchematicRenderer.Plain(Knobs.Resistance(k.Taper, position, k.Total))} of {SchematicRenderer.Plain(k.Total)} wiper to bottom";
 
     void KnobDown(KnobView k, PointerEventArgs e)
