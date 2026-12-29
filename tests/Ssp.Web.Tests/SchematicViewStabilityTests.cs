@@ -34,6 +34,19 @@ public class SchematicViewStabilityTests : BunitContext
     static double Zoom((double Zoom, double X, double Y) t) => t.Zoom;
 
     [Fact]
+    public void DetailZoomShowsLabelsAtOneAndAHalfScaleAndFitRestoresTheOverview()
+    {
+        var editor = Editor("");
+        editor.Find("button.palette-item[data-kind=source]").Click();
+        editor.Find("[data-zoom=fit]").Click();
+        var before = Transform(editor);
+        editor.Find("[data-zoom=detail]").Click();
+        Assert.Equal(1.5, Zoom(Transform(editor)));
+        editor.Find("[data-zoom=fit]").Click();
+        Assert.Equal(before, Transform(editor));
+    }
+
+    [Fact]
     public void The_view_is_a_transform_from_the_first_render_and_the_label_is_a_number()
     {
         var editor = Editor("");
