@@ -1,0 +1,39 @@
+* ssp:title Auto swell
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 sets the fade time constant from 3 to 303 ms. RV2 lowers the trigger level as it turns up.
+* RV3 sets the reset time constant from 5 to 155 ms. Play separate notes.
+* One envelope controls the full signal. A chord fades in as a unit.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.34
+* ssp:knob RV2 linear 0.85
+* ssp:knob RV3 linear 0.38
+
+* Rectify, smooth and compare against a threshold. A second capacitor shapes the gain.
+.subckt Swell sig mix rise sens reset gain
+Brect rect 0 V={abs(V(sig))}
+Ravg rect env 2k
+Cavg env 0 1u
+Btrigger target 0 V={0.5+0.5*tanh(1200*(V(env)-0.0015-0.022*(1-V(sens))))}
+Bfade 0 gain I={max(V(target,gain),0)/(3000+300000*V(rise))+min(V(target,gain),0)/(5000+150000*V(reset))}
+Rleak gain 0 100Meg
+Bamp mix 0 V={V(sig)*V(gain)}
+.ends Swell
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc rise 5k
+RV1_2 rise 0 5k
+RV2_1 vcc sense 5k
+RV2_2 sense 0 5k
+RV3_1 vcc reset 5k
+RV3_2 reset 0 5k
+C2 cv 0 1u
+X1 input wet rise sense reset cv Swell
+Ro wet out 100
+RL out 0 1Meg
+.END

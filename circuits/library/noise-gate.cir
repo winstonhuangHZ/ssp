@@ -1,0 +1,38 @@
+* ssp:title Noise gate
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 sets a logarithmic threshold from 1 to 50 mV of rectified input. The detector averages over 2 ms.
+* RV2 sets the closing time constant from 5 to 305 ms. The gate opens in about 1 ms.
+* RV3 sets the closed gain from -80 to 0 dB. At 100% the signal passes unchanged.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.43
+* ssp:knob RV2 linear 0.38
+* ssp:knob RV3 linear 0.1
+
+.subckt Gate sig mix trip tail floorcv gain
+Brect rect 0 V={abs(V(sig))}
+Ravg rect env 2k
+Cavg env 0 1u
+Btrigger target 0 V={0.5+0.5*tanh(900*(V(env)-0.001*exp(3.912023*V(trip))))}
+Bhold 0 gain I={max(V(target,gain),0)/1000+min(V(target,gain),0)/(5000+300000*V(tail))}
+Rleak gain 0 100Meg
+Bamp mix 0 V={V(sig)*(V(gain)+(1-V(gain))*exp(9.21034*(V(floorcv)-1)))}
+.ends Gate
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc threshold 5k
+RV1_2 threshold 0 5k
+RV2_1 vcc release 5k
+RV2_2 release 0 5k
+RV3_1 vcc floorval 5k
+RV3_2 floorval 0 5k
+C2 cv 0 1u
+X1 input wet threshold release floorval cv Gate
+Ro wet out 100
+RL out 0 1Meg
+.END

@@ -1,0 +1,47 @@
+* ssp:title Four-stage phaser
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 sets the sweep rate from 0.1 to 5.1 Hz. RV2 sets the excursion around 500 Hz.
+* RV3 blends dry and shifted signals. Four all-pass stages shift phase while keeping a steady magnitude.
+* The two paths cancel at two frequencies. At full depth each stage sweeps from 125 Hz to 2 kHz.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.34
+* ssp:knob RV2 linear 0.88
+* ssp:knob RV3 linear 0.5
+
+* Each stage subtracts its input from twice its low-pass output.
+.subckt AllPass sig mix gm
+Bg 0 lp I={V(gm)*V(sig,lp)}
+Cpole lp 0 10n
+Rleak lp 0 100Meg
+Bsum mix 0 V={2*V(lp)-V(sig)}
+.ends AllPass
+
+.subckt Phaser sig mix rate depth amount wave
+Bosc lfo 0 V={sin(6.2831853*(0.1+5*V(rate))*time)}
+Rmod lfo wave 4.7k
+Bfreq gm 0 V={0.00003141593*exp(1.386294*V(depth)*V(wave))}
+Xa sig one gm AllPass
+Xb one two gm AllPass
+Xc two three gm AllPass
+Xd three four gm AllPass
+Bmix mix 0 V={V(sig)+V(amount)*V(four,sig)}
+.ends Phaser
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc speed 5k
+RV1_2 speed 0 5k
+RV2_1 vcc depth 5k
+RV2_2 depth 0 5k
+RV3_1 vcc blend 5k
+RV3_2 blend 0 5k
+C2 cv 0 1u
+X1 input wet speed depth blend cv Phaser
+Ro wet out 100
+RL out 0 1Meg
+.END

@@ -1,0 +1,64 @@
+* ssp:title Optical compressor
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 drives the LED harder as the note gets louder. Its light shunts the wet path.
+* RV2 sets the detector charge time (1 to 41 ms). RV3 sets its discharge time (20 to 420 ms).
+* The photoresistor adds its own 10 ms lag. RV4 fades from dry to compressed. RV5 sets the output.
+* The cell below comes from models/vactrol.cir. Its response is an estimate.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.77
+* ssp:knob RV2 linear 0.12
+* ssp:knob RV3 linear 0.35
+* ssp:knob RV4 linear 0.85
+* ssp:knob RV5 linear 0.55
+
+* provenance: models/vactrol.cir by 4esv, MIT. Generic LED and photoresistor. Values are unverified.
+* fit: LDR conductance follows 1/rdark + gain * (LED mA) with a first-order lag; defaults give about 1 MOhm dark and 1 kOhm at 10 mA, tau = 10 ms
+* WARNING: SpiceSharpParser 3.4.1 leaves Diode.Model unset, so the LED is a behavioral diode I = Is*exp(V/(N*Vt)) with the LED_RED fit from models/led.lib (Is=4.2555e-19 written as exp(-42.3011) because the expression parser rejects the e-19 literal, N=2).
+* WARNING: do not name a node c in an expression, the parser reads c as the speed of light.
+* Pins: a k = LED anode and cathode, p1 p2 = LDR terminals.
+* Parameters: tau = lag time constant in seconds, rdark = dark resistance, gain = conductance per mA of LED current in siemens.
+* The LED current charges node lag through a 1 ohm resistor and a capacitor of value tau, so V(lag) is the lagged LED current in mA.
+.subckt vactrol a k p1 p2 params: tau=10m rdark=1Meg gain=100u
+Bled a n1 I={exp(min(V(a,n1),2.2)/0.0517-42.3011)}
+Rs n1 k 0.01
+Bdrv 0 lag I={V(n1,k)/0.01*1000}
+Rc lag 0 1
+Cc lag 0 {tau}
+Bldr p1 p2 I={V(p1,p2)*(1/rdark+gain*V(lag))}
+.ends vactrol
+
+* A full-wave detector drives a current-limited LED. The divider feeds a makeup stage.
+.subckt Opto sig mix drive rise fall amount
+Brect rect 0 V={abs(V(sig))}
+Benv 0 env I={max(V(rect,env),0)/(1000+40000*V(rise))+min(V(rect,env),0)/(20000+400000*V(fall))}
+Cenv env 0 1u
+Rleak env 0 100Meg
+Bdriver send 0 V={1.35+5*tanh(14*V(env)*V(drive))}
+Rled send lamp 680
+Bbuf buffered 0 V={V(sig)}
+Rfeed buffered comp 10k
+Xcell lamp 0 comp 0 vactrol
+Bmix mix 0 V={(1-V(amount))*V(sig)+V(amount)*V(comp)*2.6}
+.ends Opto
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc sustain 5k
+RV1_2 sustain 0 5k
+RV2_1 vcc attack 5k
+RV2_2 attack 0 5k
+RV3_1 vcc release 5k
+RV3_2 release 0 5k
+RV4_1 vcc blend 5k
+RV4_2 blend 0 5k
+RV5_1 wet level 5k
+RV5_2 level 0 5k
+X1 input wet sustain attack release blend Opto
+Ro level out 100
+RL out 0 1Meg
+.END

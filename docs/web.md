@@ -7,6 +7,26 @@ The home page shows what the app does and plays one guitar part through four cir
 the Editor, the Gallery and the Docs from each page. The Gallery lists the circuits of the library, with one line
 about each. A link opens that circuit by its name, for example <https://ssp.aesv.io/editor#clean-boost>.
 
+## Try the pedal controls
+
+Open a pedal in Gallery. Choose a sample in Listen and press Play.
+Turn a control in Knobs, then press Play again. Use the same sample to compare the settings.
+
+| Pedal | What to try |
+|---|---|
+| Optical compressor | Play Plucked note. Raise Sustain. Turn Blend down to hear the dry attack at the same Level setting. |
+| Three-band EQ with swept mids | Play Chord. Raise Mid, then turn Mid frequency. Set Bass, Mid and Treble to 50% for a flat response. |
+| Auto wah | Play Palm-muted riff. Increase Sensitivity to open the filter more. Increase Resonance for a stronger peak. |
+| Auto swell | Play Plucked note. Increase Rise to fade in more slowly. Leave a gap between notes so the gain can reset. |
+| Sine tremolo | Play Chord. Set Rate for the pulse speed. Turn Depth to zero to stop the pulse. |
+| Noise gate | Play Palm-muted riff. Raise Threshold until the gaps go quiet. Lower it if the gate cuts off notes. |
+| Four-stage phaser | Play Clean arpeggio. Set Mix to 50% for the deepest notches. Turn Rate up for a faster sweep. |
+
+These circuits use ideal control stages for simulation. The 1 V rail sets the knob range.
+The optical cell uses the generic model from the repository. The circuits do not model power supply limits.
+Read the comments in Netlist for the ranges. Plots shows the response at rest.
+Use Listen to hear the effect of a changing signal or oscillator.
+
 ## The editor
 
 The editor opens with the schematic at the left, and Listen, Knobs, Netlist, Plots and Results at the right.

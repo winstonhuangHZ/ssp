@@ -1,0 +1,28 @@
+* ssp:title Sine tremolo
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 sets the oscillator from 0.5 to 10.5 Hz. RV2 sets how far the level dips.
+* At full depth the gain ranges from silence to unity. Use Listen to hear the pulse.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.44
+* ssp:knob RV2 linear 0.8
+
+.subckt Trem sig mix rate depth
+Bosc wave 0 V={sin(6.2831853*(0.5+10*V(rate))*time)}
+Bamp mix 0 V={V(sig)*(1-0.5*V(depth)*(1-V(wave)))}
+.ends Trem
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc speed 5k
+RV1_2 speed 0 5k
+RV2_1 vcc depth 5k
+RV2_2 depth 0 5k
+X1 input wet speed depth Trem
+Ro wet out 100
+RL out 0 1Meg
+.END

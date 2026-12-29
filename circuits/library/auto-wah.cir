@@ -1,0 +1,42 @@
+* ssp:title Auto wah
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 sets how far a pick opens the filter. RV2 sharpens its peak.
+* RV3 sets the detector discharge time from 15 to 315 ms.
+* The two integrators make a low-pass filter. The envelope moves its corner from 200 Hz toward 3 kHz.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.79
+* ssp:knob RV2 linear 0.73
+* ssp:knob RV3 linear 0.35
+
+.subckt Wah sig mix sens peak fall env
+Brect rect 0 V={abs(V(sig))}
+Benv 0 env I={max(V(rect,env),0)/4000+min(V(rect,env),0)/(15000+300000*V(fall))}
+Rleak env 0 100Meg
+Bfreq gm 0 V={0.00001256637+0.000175929*tanh((2+17*V(sens))*V(env))}
+Bbp 0 bp I={V(gm)*(V(sig)-(1.4-1.05*V(peak))*V(bp)-V(lp))}
+Cbp bp 0 10n
+Rbp bp 0 100Meg
+Blp 0 lp I={V(gm)*V(bp)}
+Clp lp 0 10n
+Rlp lp 0 100Meg
+Bbuf mix 0 V={V(lp)}
+.ends Wah
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc sense 5k
+RV1_2 sense 0 5k
+RV2_1 vcc res 5k
+RV2_2 res 0 5k
+RV3_1 vcc decay 5k
+RV3_2 decay 0 5k
+C2 cv 0 1u
+X1 input wet sense res decay cv Wah
+Ro wet out 100
+RL out 0 1Meg
+.END

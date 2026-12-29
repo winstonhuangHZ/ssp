@@ -1,0 +1,58 @@
+* ssp:title Three-band EQ with swept mids
+* source: original design in this repo
+* license: MIT
+* These are behavioral stages for simulation. The 1 V rail sets the controls only.
+* RV1 and RV3 set shelves near 160 Hz and 2.4 kHz. RV2 cuts or lifts the mids.
+* RV4 sweeps the mid band from 200 Hz to 3.2 kHz. Centre gives 800 Hz.
+* Each gain spans -12 to +12 dB. Set the three gains to 50% for a flat response.
+* ssp:input in
+* ssp:output out
+* ssp:knob RV1 linear 0.5
+* ssp:knob RV2 linear 0.67
+* ssp:knob RV3 linear 0.5
+* ssp:knob RV4 linear 0.5
+
+* Add a scaled low-pass or high-pass signal to the dry path.
+.subckt BassEq sig mix gain
+Bbuf buffered 0 V={V(sig)}
+Rlow buffered lp 10k
+Clow lp 0 100n
+Bsum mix 0 V={V(sig)+(exp(2.763102*(V(gain)-0.5))-1)*V(lp)}
+.ends BassEq
+
+* A state-variable bandpass. The two 10 nF integrators share a tunable conductance.
+.subckt MidEq sig mix gain dial
+Bfreq gm 0 V={0.00001256637*exp(2.772589*V(dial))}
+Bbp 0 bp I={V(gm)*(V(sig)-V(bp)-V(lp))}
+Cbp bp 0 10n
+Rbp bp 0 100Meg
+Blp 0 lp I={V(gm)*V(bp)}
+Clp lp 0 10n
+Rlp lp 0 100Meg
+Bsum mix 0 V={V(sig)+(exp(2.763102*(V(gain)-0.5))-1)*V(bp)}
+.ends MidEq
+
+.subckt HighEq sig mix gain
+Rhigh sig lp 6.8k
+Chigh lp 0 10n
+Bsum mix 0 V={V(sig)+(exp(2.763102*(V(gain)-0.5))-1)*V(sig,lp)}
+.ends HighEq
+
+V1 in 0 DC 0 AC 1
+C1 in input 100n
+Rin input 0 1Meg
+VCC vcc 0 DC 1
+RV1_1 vcc bass 5k
+RV1_2 bass 0 5k
+RV2_1 vcc mid 5k
+RV2_2 mid 0 5k
+RV3_1 vcc treble 5k
+RV3_2 treble 0 5k
+RV4_1 vcc freq 5k
+RV4_2 freq 0 5k
+X1 input lows bass BassEq
+X2 lows mids mid freq MidEq
+X3 mids wet treble HighEq
+Ro wet out 100
+RL out 0 1Meg
+.END

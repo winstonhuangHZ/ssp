@@ -21,7 +21,14 @@ public static class CircuitNotes
         new("fuzz-muff.cir", "Fuzz", "Four transistors and two rounds of clipping, for a long sustain.", "Sustain", "Tone", "Volume"),
         new("octave-up-transformer.cir", "Fuzz", "A transformer and four diodes fold the wave, so it sounds an octave higher.", "Fuzz", "Blend", "Volume"),
         new("tone-baxandall-active-tl072.cir", "Tone and Preamps", "Bass and treble knobs that cut and lift.", "Bass", "Treble"),
+        new("eq-three-band.cir", "Tone and Preamps", "Cut bass rumble, add presence or move a mid boost across the neck.", "Bass", "Mid", "Treble", "Mid frequency"),
         new("buffer-bootstrap-tl072.cir", "Tone and Preamps", "Passes the signal on unchanged, so a long cable costs no treble."),
         new("preamp-tube-12ax7.cir", "Tone and Preamps", "Both halves of a 12AX7 on 300 V. That voltage kills, so this one is for the simulator.", "Gain", "Tone", "Volume"),
+        new("compressor-optical.cir", "Dynamics", "Tame hard picks. Mix the dry attack back into the sustained note.", "Sustain", "Attack", "Release", "Blend", "Level"),
+        new("auto-swell.cir", "Dynamics", "Fade in each picked note like a violin. Leave a gap to reset the swell.", "Rise", "Sensitivity", "Reset"),
+        new("noise-gate.cir", "Dynamics", "Quiet the gaps between notes. Set the floor to keep some of the room sound.", "Threshold", "Release", "Floor"),
+        new("auto-wah.cir", "Modulation and Filters", "Pick harder to sweep the resonant filter up. Let the note fade to sweep back.", "Sensitivity", "Resonance", "Decay"),
+        new("tremolo.cir", "Modulation and Filters", "Pulse the volume at a steady rate. Depth at zero keeps the level steady.", "Rate", "Depth"),
+        new("phaser-four-stage.cir", "Modulation and Filters", "Sweep two notches through a chord. Set Mix halfway for the deepest notches.", "Rate", "Depth", "Mix"),
     ];
 }

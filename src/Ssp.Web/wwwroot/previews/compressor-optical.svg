@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -46 1029 281" fill="none" stroke="currentColor" stroke-width="2">
+<g data-ref="C1" transform="translate(70 0)"><path d="M0 0H27M33 0H60M27 -12V12M33 -12V12"/></g>
+<g data-ref="Rin" transform="translate(165 60) rotate(-270)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60"/></g>
+<g transform="translate(165 120)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="RL" transform="translate(950 30) rotate(-270)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60"/></g>
+<g transform="translate(950 90)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="Ro" transform="translate(820 30)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60"/></g>
+<g data-ref="RV1" transform="translate(240 135) rotate(-270)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60M30 -30V-12"/><path d="M30 -20L30 -14"/><path fill="currentColor" stroke="none" d="M30 -7L26.5 -14L33.5 -14Z"/></g>
+<g transform="translate(240 195)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="RV2" transform="translate(680 135) rotate(-270) scale(1 -1)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60M30 -30V-12"/><path d="M30 -20L30 -14"/><path fill="currentColor" stroke="none" d="M30 -7L26.5 -14L33.5 -14Z"/></g>
+<g transform="translate(680 135)"><path d="M0 0V-20M-10 -20H10"/></g>
+<g transform="translate(680 195)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="RV3" transform="translate(355 135) rotate(-270)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60M30 -30V-12"/><path d="M30 -20L30 -14"/><path fill="currentColor" stroke="none" d="M30 -7L26.5 -14L33.5 -14Z"/></g>
+<g transform="translate(355 135)"><path d="M0 0V-20M-10 -20H10"/></g>
+<g transform="translate(355 195)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="RV4" transform="translate(565 135) rotate(-270) scale(1 -1)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60M30 -30V-12"/><path d="M30 -20L30 -14"/><path fill="currentColor" stroke="none" d="M30 -7L26.5 -14L33.5 -14Z"/></g>
+<g transform="translate(565 135)"><path d="M0 0V-20M-10 -20H10"/></g>
+<g transform="translate(565 195)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="RV5" transform="translate(750 0) rotate(-270)"><path d="M0 0H15L17.5 -6L22.5 6L27.5 -6L32.5 6L37.5 -6L42.5 6L45 0H60M30 -30V-12"/><path d="M30 -20L30 -14"/><path fill="currentColor" stroke="none" d="M30 -7L26.5 -14L33.5 -14Z"/></g>
+<g transform="translate(750 60)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="V1" transform="translate(0 0) rotate(-270)"><path d="M0 0H16M44 0H60M22 0Q26 -10 30 0T38 0"/><circle cx="30" cy="0" r="14"/></g>
+<g transform="translate(0 60)"><path d="M0 0V10M-10 10H10M-6 14H6M-2 18H2"/></g>
+<g data-ref="VCC" transform="translate(240 135)"><path d="M0 0V-20M-10 -20H10"/></g>
+<g data-ref="X1" transform="translate(430 0)"><path d="M0 0H20M40 0H60M0 20H20M40 20H60M0 40H20M40 40H60M20 -10H40V50H20Z"/></g>
+<polyline data-net="in" points="0,0 70,0"/>
+<polyline data-net="input" points="165,0 165,60"/>
+<polyline data-net="input" points="130,0 430,0"/>
+<polyline data-net="sustain" points="430,20 270,20 270,165"/>
+<polyline data-net="attack" points="490,20 650,20 650,165"/>
+<polyline data-net="release" points="430,40 385,40 385,165"/>
+<polyline data-net="blend" points="490,40 535,40 535,165"/>
+<polyline data-net="wet" points="490,0 750,0"/>
+<polyline data-net="level" points="780,30 820,30"/>
+<polyline data-net="out" points="880,30 950,30"/>
+<g fill="currentColor" stroke="none" font-family="sans-serif" font-size="10" text-anchor="middle">
+<text x="100" y="-16">C1</text>
+<text x="100" y="26">100n</text>
+<text x="177" y="88" text-anchor="start">Rin</text>
+<text x="177" y="100" text-anchor="start">1M</text>
+<text x="962" y="58" text-anchor="start">RL</text>
+<text x="962" y="70" text-anchor="start">1M</text>
+<text x="850" y="18">Ro</text>
+<text x="850" y="52">100</text>
+<text x="274" y="163" text-anchor="start">RV1</text>
+<text x="274" y="175" text-anchor="start">10k</text>
+<text x="680" y="111">+1V</text>
+<text x="692" y="163" text-anchor="start">RV2</text>
+<text x="692" y="175" text-anchor="start">10k</text>
+<text x="355" y="111">+1V</text>
+<text x="389" y="163" text-anchor="start">RV3</text>
+<text x="389" y="175" text-anchor="start">10k</text>
+<text x="565" y="111">+1V</text>
+<text x="577" y="163" text-anchor="start">RV4</text>
+<text x="577" y="175" text-anchor="start">10k</text>
+<text x="784" y="28" text-anchor="start">RV5</text>
+<text x="784" y="40" text-anchor="start">10k</text>
+<text x="19" y="28" text-anchor="start">V1</text>
+<text x="19" y="40" text-anchor="start">AC 1V</text>
+<text x="240" y="111">+1V</text>
+<text class="pin-name" x="426" y="-4" text-anchor="end">sig</text>
+<text class="pin-name" x="494" y="-4" text-anchor="start">mix</text>
+<text class="pin-name" x="426" y="16" text-anchor="end">drive</text>
+<text class="pin-name" x="494" y="16" text-anchor="start">rise</text>
+<text class="pin-name" x="426" y="36" text-anchor="end">fall</text>
+<text class="pin-name" x="494" y="36" text-anchor="start">amount</text>
+<text x="460" y="-14">X1</text>
+<text x="460" y="64">Opto</text>
+</g>
+</svg>

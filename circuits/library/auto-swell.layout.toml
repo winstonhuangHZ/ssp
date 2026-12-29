@@ -1,0 +1,114 @@
+# Signal path across the top. The control wipers feed the pins below it.
+
+[[part]]
+ref = "V1"
+x = 0.0
+y = 0.0
+rotation = 270
+flip = false
+
+[[part]]
+ref = "C1"
+x = 70.0
+y = 0.0
+rotation = 0
+flip = false
+
+[[part]]
+ref = "Rin"
+x = 165.0
+y = 60.0
+rotation = 270
+flip = false
+
+[[part]]
+ref = "X1"
+x = 430.0
+y = 0.0
+rotation = 0
+flip = false
+
+[[part]]
+ref = "VCC"
+x = 240.0
+y = 135.0
+rotation = 0
+flip = false
+
+[[part]]
+ref = "RV1_1"
+x = 240.0
+y = 135.0
+rotation = 270
+flip = false
+
+[[part]]
+ref = "RV2_1"
+x = 680.0
+y = 135.0
+rotation = 270
+flip = true
+
+[[part]]
+ref = "RV3_1"
+x = 355.0
+y = 135.0
+rotation = 270
+flip = false
+
+[[part]]
+ref = "C2"
+x = 535.0
+y = 165.0
+rotation = 270
+flip = false
+
+[[part]]
+ref = "Ro"
+x = 750.0
+y = 0.0
+rotation = 0
+flip = false
+
+[[part]]
+ref = "RL"
+x = 880.0
+y = 0.0
+rotation = 270
+flip = false
+
+[[wire]]
+net = "in"
+points = [[0.0, 0.0], [70.0, 0.0]]
+
+[[wire]]
+net = "input"
+points = [[165.0, 0.0], [165.0, 60.0]]
+
+[[wire]]
+net = "input"
+points = [[130.0, 0.0], [430.0, 0.0]]
+
+[[wire]]
+net = "rise"
+points = [[430.0, 20.0], [270.0, 20.0], [270.0, 165.0]]
+
+[[wire]]
+net = "sense"
+points = [[490.0, 20.0], [650.0, 20.0], [650.0, 165.0]]
+
+[[wire]]
+net = "reset"
+points = [[430.0, 40.0], [385.0, 40.0], [385.0, 165.0]]
+
+[[wire]]
+net = "cv"
+points = [[490.0, 40.0], [535.0, 40.0], [535.0, 165.0]]
+
+[[wire]]
+net = "wet"
+points = [[490.0, 0.0], [750.0, 0.0]]
+
+[[wire]]
+net = "out"
+points = [[810.0, 0.0], [880.0, 0.0]]
