@@ -706,18 +706,17 @@ public static class SchematicRenderer
         return transform;
     }
 
-    // The declared names of the pins of a box that has no symbol, in definition order. The name of a pin sits above
-    // its lead, at the edge of the box: a pin on the left is named to the left of the box and a pin on the right to
-    // the right of it. The box is 20 wide, so two names on one row do not fit inside it. A pin the definition does
-    // not name stays blank.
+    // Anchor the name outside the full outline, which includes the leads. Starting inside
+    // the outline pushes all rows above the box when PlaceText resolves the collision.
     static void PinNames(List<Wanted> wanted, PartPlacement placement, int pins, IReadOnlyList<string> names, SchematicBox owner)
     {
         var local = LocalPins(null, pins);
         for (var i = 0; i < local.Count && i < names.Count; i++)
         {
-            var left = local[i].X == 0;
-            var (x, y) = Place(placement, left ? 20 - LabelGap : 40 + LabelGap, local[i].Y - LabelGap);
-            wanted.Add(new Wanted(new ElementLabel(names[i], x, y, Start: !left, End: left), "pin-name", null, (0, -FontSize), owner));
+            var (x, y) = Place(placement, local[i].X, local[i].Y);
+            var left = x < (owner.X0 + owner.X1) / 2;
+            var label = new ElementLabel(names[i], x + (left ? -LabelGap : LabelGap), y - LabelGap, Start: !left, End: left);
+            wanted.Add(new Wanted(label, "pin-name", null, (0, -FontSize), owner));
         }
     }
 
