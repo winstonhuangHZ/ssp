@@ -182,6 +182,20 @@ public class SchematicRendererTests
     }
 
     [Fact]
+    public void BoxPinLabelsStayBesideTheirOwnRow()
+    {
+        var circuit = NetlistLoader.Load(FuzzNetlist);
+        var layout = new LayoutDoc([new PartPlacement("X1", 0, 0, 0, false)], []);
+        var drawing = SchematicRenderer.Draw(circuit, layout, PartMap.Resolve(circuit, Table));
+        foreach (var (net, name) in new[] { ("a", "inp"), ("b", "outp"), ("0", "gnd") })
+        {
+            var pin = Assert.Single(drawing.Pins, p => p.Net == net);
+            var label = Assert.Single(drawing.Text, t => t.Text == name);
+            Assert.InRange(pin.At.Y - label.Box.Y1, 1, Symbols.Grid);
+        }
+    }
+
+    [Fact]
     public void PotPairIsOnePot()
     {
         var e = Elements(LoadFixture("pot-lowpass.cir"));

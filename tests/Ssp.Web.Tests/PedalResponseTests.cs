@@ -115,6 +115,19 @@ public class PedalResponseTests
     }
 
     [Theory]
+    [InlineData("noise-gate")]
+    [InlineData("auto-swell")]
+    public void DefaultPickOpensTheEnvelope(string id)
+    {
+        var circuit = NetlistLoader.Load(Pedal(id));
+        Assert.Empty(Pot.Apply(circuit));
+        var (samples, rate) = new SampleChoice().Samples();
+        var wet = Analyses.Render(circuit, samples, rate, 1);
+        var ratio = Math.Sqrt(wet.Sum(x => x * x) / samples.Sum(x => x * x));
+        Assert.InRange(ratio, 0.5, 1.05);
+    }
+
+    [Theory]
     [InlineData("tremolo")]
     [InlineData("phaser-four-stage")]
     public void ModulationMovesAndStopsAtZeroDepth(string id)
