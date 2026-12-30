@@ -3,9 +3,21 @@
 The web app is at <https://ssp.aesv.io>. It is a static page. It runs the simulation in your browser and
 sends no circuit to a server. These documents are at <https://ssp.aesv.io/docs/>.
 Each document has a Markdown copy and a plain text copy. The links are at the foot of the page.
-The home page shows what the app does and plays one guitar part through four circuits. The bar at the top links to
+The home page plays one guitar part dry or through eleven circuits. The bar at the top links to
 the Editor, the Gallery and the Docs from each page. The Gallery lists the circuits of the library, with one line
 about each. A link opens that circuit by its name, for example <https://ssp.aesv.io/editor#clean-boost>.
+
+## Compare sounds on the home page
+
+Press a sound to play it. Press it again to pause or resume. Select Loop to repeat the clip.
+Drag the red playhead or use the arrow keys to inspect a different point.
+The top trace spans ten divisions. Select 0.5, 1, 2 or 5 milliseconds per division to change its time range.
+The strip below shows the whole clip. With reduced motion, pause or seek to update the top trace.
+
+The dashed line is the dry input. The solid line is the pedal output through the cabinet.
+Fit peaks scales each trace to its own peak. True level puts both traces on the same scale.
+The dB reading compares the RMS levels of the full clips before the listening gain.
+Both measurements use decoded audio, so the values are approximate. Changing the scale does not change the sound.
 
 ## Try the pedal controls
 

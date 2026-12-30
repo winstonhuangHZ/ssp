@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Write src/Ssp.Web/wwwroot/demo: the sounds and the drawings of the landing page.
+"""Write src/Ssp.Web/wwwroot/demo: the landing page audio and its playback gains.
 
 Usage: scripts/make-demo.py [--ssp "<command>"]
 Needs: the ssp command (default: dotnet run), ffmpeg with an MP3 encoder.
 
 Each sound is a circuit of circuits/library with its knobs as the file sets them. The input is two bundled samples,
-the riff and then the chord. The output goes through the bundled cabinet, and every sound gets the same loudness, so
-the page compares tone and not level. Each wave is one steady note through the circuit with no cabinet, over the note itself.
-A real string has so many overtones that its wave hides what the circuit does.
+the riff and then the chord. Each pedal goes through the same cabinet. Store the gain used before encoding,
+so the scope can undo the listening adjustment without changing the playback volume.
 """
 import argparse
 import json
@@ -22,14 +21,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 AUDIO = ROOT / "src/Ssp.Web/Audio"
 OUT = ROOT / "src/Ssp.Web/wwwroot/demo"
 CABINET = ROOT / "models/ir/cab-1x12.wav"
-CIRCUITS = {"boost": "clean-boost", "overdrive": "overdrive-808", "distortion": "distortion-rat", "fuzz": "fuzz-face-si"}
+CIRCUITS = {
+    "boost": "clean-boost", "overdrive": "overdrive-808", "distortion": "distortion-rat", "fuzz": "fuzz-face-si",
+    "compressor": "compressor-optical", "eq": "eq-three-band", "gate": "noise-gate", "wah": "auto-wah",
+    "swell": "auto-swell", "tremolo": "tremolo", "phaser": "phaser-four-stage",
+}
 
 RATE = 44100
 LOUDNESS = 0.11  # RMS of each sound
 PEAK = 0.89
 WAVE = (640, 200)  # the view box of a wave
-NOTE, VOLTS = 220, 0.15  # the steady note of the waves
-CYCLES = 4
 
 
 def read(path):
@@ -55,6 +56,7 @@ def mp3(path, samples, work):
     write(work / "level.wav", [s * gain for s in samples])
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", work / "level.wav", "-codec:a", "libmp3lame", "-b:a", "96k",
                     "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", path], check=True)
+    return gain
 
 
 def path_of(points):
@@ -64,16 +66,6 @@ def path_of(points):
 def svg(width, height, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" fill="none" stroke="#000" '
             f'stroke-width="2" stroke-linejoin="round">\n{body}\n</svg>\n')
-
-
-def trace(samples):
-    """The last cycles of the note across the view box, with the largest swing at 90 percent of the height."""
-    width, height = WAVE
-    part = samples[-round(CYCLES * RATE / NOTE) - RATE // 10:][:round(CYCLES * RATE / NOTE) + 1]
-    middle = (max(part) + min(part)) / 2
-    swing = (max(part) - min(part)) / 2
-    return path_of((i / (len(part) - 1) * width, height / 2 - (s - middle) / swing * height * 0.45)
-                   for i, s in list(enumerate(part))[::3])
 
 
 def response(result):
@@ -93,27 +85,30 @@ def response(result):
 
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    options.add_argument("--ssp", default=f"dotnet run -c Release --project {ROOT / 'src/Ssp.Cli'} --")
+    options.add_argument("--ssp", default=f"dotnet run -c Release --project {shlex.quote(str(ROOT / 'src/Ssp.Cli'))} --")
     ssp = shlex.split(options.parse_args().ssp)
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
         work = pathlib.Path(folder)
         dry = read(AUDIO / "riff.wav") + read(AUDIO / "chord.wav")
         write(work / "dry.wav", dry)
-        mp3(OUT / "dry.mp3", dry, work)
-        note = [VOLTS * math.sin(2 * math.pi * NOTE * i / RATE) for i in range(RATE)]
-        write(work / "note.wav", note)
-        plain = trace(note)
-        (OUT / "dry.svg").write_text(svg(*WAVE, f'<path stroke-width="3" d="{plain}"/>'))
+        gains = {"dry": mp3(work / "dry.mp3", read(work / "dry.wav"), work)}
         for name, circuit in CIRCUITS.items():
             netlist = ROOT / f"circuits/library/{circuit}.cir"
-            render = [*ssp, "render", netlist, "--out", work / "out.wav", "--in"]
-            subprocess.run([*render, work / "note.wav"], check=True)
-            line = trace(read(work / "out.wav"))
-            (OUT / f"{name}.svg").write_text(
-                svg(*WAVE, f'<path stroke-opacity="0.35" d="{plain}"/>\n<path stroke-width="3" d="{line}"/>'))
-            subprocess.run([*render, work / "dry.wav", "--ir", CABINET], check=True)
-            mp3(OUT / f"{name}.mp3", read(work / "out.wav"), work)
+            print(f"Rendering {name}", flush=True)
+            # As in Listen, retry a failed transient solve with smaller steps.
+            for steps in (1, 2, 4, 8):
+                run = subprocess.run([*ssp, "render", netlist, "--in", work / "dry.wav", "--out", work / "out.wav",
+                                      "--ir", CABINET, "--oversample", str(steps)], capture_output=True, text=True)
+                if run.returncode == 0:
+                    break
+                print(run.stderr, flush=True)
+                if "converge" not in run.stderr or steps == 8:
+                    run.check_returncode()
+            gains[name] = mp3(work / f"{name}.mp3", read(work / "out.wav"), work)
+        for name in gains:
+            (OUT / f"{name}.mp3").write_bytes((work / f"{name}.mp3").read_bytes())
+        (OUT / "levels.json").write_text(json.dumps(gains, indent=2) + "\n")
         run = subprocess.run([*ssp, "run", ROOT / "circuits/library/overdrive-808.cir", "--json"], check=True, capture_output=True, text=True)
         (OUT / "response.svg").write_text(response(json.loads(run.stdout)))
 

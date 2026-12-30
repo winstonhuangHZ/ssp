@@ -11,14 +11,63 @@
         <p class="ways"><a class="go" href="editor">Draw a Pedal</a> <a href="gallery">Open a Finished One</a></p>
     </section>
     <section class="hear" aria-labelledby="hear">
-        <h2 id="hear">Press One to Hear It</h2>
-        <p class="sounds"><button type="button" data-sound="dry">No Pedal</button> <button type="button" data-sound="boost">Clean Boost</button> <button type="button" data-sound="overdrive">Overdrive</button> <button type="button" data-sound="distortion">Distortion</button> <button type="button" data-sound="fuzz">Fuzz</button></p>
-        <img class="wave" src="demo/overdrive.svg" width="640" height="200" alt="The wave of one steady note, before and after the circuit" />
-        <p class="about" data-about="dry" hidden>The guitar on its own. The wave is one steady note, and it's the faint line behind each of the others.</p>
-        <p class="about" data-about="boost" hidden>One transistor makes the signal bigger and keeps its shape. It also turns it upside down, which you can't hear. <a href="editor#clean-boost">Open This Circuit</a></p>
-        <p class="about" data-about="overdrive">Two diodes round off the peaks, so it breaks up gently and the pick still comes through. <a href="editor#overdrive-808">Open This Circuit</a></p>
-        <p class="about" data-about="distortion" hidden>The diodes cut the peaks flat, which is harder and buzzier. <a href="editor#distortion-rat">Open This Circuit</a></p>
-        <p class="about" data-about="fuzz" hidden>Two transistors switch almost fully on and off, so little of the original wave is left. <a href="editor#fuzz-face-si">Open This Circuit</a></p>
+        <div class="scope-heading">
+            <h2 id="hear">Hear the Pedals</h2>
+            <label><input type="checkbox" data-loop /> Loop</label>
+        </div>
+        <div class="sounds" role="group" aria-label="Play or pause a sound">
+            <button type="button" data-sound="dry" aria-pressed="false">No Pedal</button>
+            <button type="button" data-sound="boost" aria-pressed="false">Clean Boost</button>
+            <button type="button" data-sound="overdrive" aria-pressed="false">Overdrive</button>
+            <button type="button" data-sound="distortion" aria-pressed="false">Distortion</button>
+            <button type="button" data-sound="fuzz" aria-pressed="false">Fuzz</button>
+            <button type="button" data-sound="compressor" aria-pressed="false">Compressor</button>
+            <button type="button" data-sound="eq" aria-pressed="false">3-Band EQ</button>
+            <button type="button" data-sound="gate" aria-pressed="false">Noise Gate</button>
+            <button type="button" data-sound="wah" aria-pressed="false">Auto Wah</button>
+            <button type="button" data-sound="swell" aria-pressed="false">Auto Swell</button>
+            <button type="button" data-sound="tremolo" aria-pressed="false">Tremolo</button>
+            <button type="button" data-sound="phaser" aria-pressed="false">Phaser</button>
+        </div>
+        <div class="scope">
+            <div class="scope-tools">
+                <div class="scope-key"><span>Dry</span><span data-wet>Pedal + cab</span></div>
+                <div class="scope-scale" role="group" aria-label="Waveform scale">
+                    <button type="button" data-scale="fit" aria-pressed="true" title="Fit each trace to its own peak">Fit peaks</button>
+                    <button type="button" data-scale="true" aria-pressed="false" title="Compare levels before playback gain on one scale">True level</button>
+                </div>
+            </div>
+            <div class="scope-grid">
+                <canvas class="wave" role="img" aria-label="Guitar waveforms"></canvas>
+                <span class="scope-message" role="status"></span>
+            </div>
+            <div class="scope-track">
+                <canvas aria-hidden="true"></canvas>
+                <input type="range" min="0" max="3000" value="0" step="1" aria-label="Playback position" />
+            </div>
+            <div class="scope-readout">
+                <span data-time>0.00 / 3.00 s</span>
+                <select aria-label="Time per division" title="Time per division">
+                    <option value="0.5">0.5 ms/div</option>
+                    <option value="1" selected>1 ms/div</option>
+                    <option value="2">2 ms/div</option>
+                    <option value="5">5 ms/div</option>
+                </select>
+                <span data-level></span>
+            </div>
+        </div>
+        <p class="about" data-about="dry" hidden>The guitar on its own. Listen for the pick at the start of each note.</p>
+        <p class="about" data-about="boost" hidden>One transistor lifts the signal and flips its polarity. Choose True level to see the gain. <a href="editor#clean-boost">Open This Circuit</a></p>
+        <p class="about" data-about="overdrive">Two diodes round off the peaks. The pick still comes through. <a href="editor#overdrive-808">Open This Circuit</a></p>
+        <p class="about" data-about="distortion" hidden>The diodes cut the peaks flat for a harder, buzzier sound. <a href="editor#distortion-rat">Open This Circuit</a></p>
+        <p class="about" data-about="fuzz" hidden>Two transistors switch almost fully on and off. Listen to the rough edge on the chord. <a href="editor#fuzz-face-si">Open This Circuit</a></p>
+        <p class="about" data-about="compressor" hidden>An optical cell turns down loud peaks. Listen for the quieter tail of each note. <a href="editor#compressor-optical">Open This Circuit</a></p>
+        <p class="about" data-about="eq" hidden>A lift around 800 Hz brings out the middle of the chord. <a href="editor#eq-three-band">Open This Circuit</a></p>
+        <p class="about" data-about="gate" hidden>The gate turns down quiet sounds between notes. Listen for how the notes end. <a href="editor#noise-gate">Open This Circuit</a></p>
+        <p class="about" data-about="wah" hidden>A hard pick opens the filter. As the note fades, the sound gets darker. <a href="editor#auto-wah">Open This Circuit</a></p>
+        <p class="about" data-about="swell" hidden>Each pick fades in. Listen for the soft start of the chord. <a href="editor#auto-swell">Open This Circuit</a></p>
+        <p class="about" data-about="tremolo" hidden>The volume pulses about five times a second. Watch the chord at the end. <a href="editor#tremolo">Open This Circuit</a></p>
+        <p class="about" data-about="phaser" hidden>Four stages shift the phase. Two moving notches sweep through the chord. <a href="editor#phaser-four-stage">Open This Circuit</a></p>
     </section>
     <section class="part" aria-labelledby="build">
         <h2 id="build">Three Ways to Build</h2>

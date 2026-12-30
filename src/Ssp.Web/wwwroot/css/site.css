@@ -33,16 +33,66 @@ body:not(:has(.editor)) { padding: 0 var(--m); }
 .go { padding: calc(8 * var(--u)) calc(16 * var(--u)); background: var(--ink); color: var(--ground); text-decoration: none; }
 .go:hover { text-decoration: underline; text-decoration-color: currentColor; }
 
-/* The five sounds: one of a few on one rule, with the chosen one inked. The triangle says that a press plays. */
-.home .sounds { display: flex; flex-wrap: wrap; max-width: none; }
-.sounds button { height: calc(32 * var(--u)); padding: 0 calc(12 * var(--u)); border-bottom: var(--u) solid var(--rule); color: var(--ink); }
+/* The scope and its strip share a time cursor. The strip always shows the whole recording. */
+.home .hear { container-type: inline-size; gap: calc(12 * var(--u)); }
+.scope-heading, .scope-tools, .scope-readout { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.scope-heading label { display: flex; gap: 0.4rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.scope-heading input { margin: 0; width: 1rem; height: 1rem; }
+.home .sounds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home .sounds button { justify-content: flex-start; height: calc(34 * var(--u)); border-bottom: var(--u) solid var(--rule); }
 .home .sounds button::before { content: '' / ''; width: calc(7 * var(--u)); height: calc(10 * var(--u)); margin-right: calc(8 * var(--u)); background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .home .sounds button::after { content: none; }
 .home .hear .sounds button.on { background: var(--ink); color: var(--ground); }
-.home .sounds button[aria-pressed="true"]::before { clip-path: none; height: calc(8 * var(--u)); }
-.wave { width: 100%; height: auto; }
-.home .about { min-height: calc(40 * var(--u)); }
+.home .sounds button[aria-pressed="true"]::before { clip-path: none; background: linear-gradient(to right, currentColor 35%, transparent 35% 65%, currentColor 65%); }
+.home .hear button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.home .hear button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.scope-tools { margin-bottom: 0.4rem; flex-wrap: wrap; }
+.scope-key, .scope-scale { display: flex; align-items: center; }
+.scope-key { gap: 1rem; }
+.scope-key span::before { content: ''; display: inline-block; vertical-align: middle; width: 1.4rem; margin-right: 0.35rem; border-top: 2px solid var(--ink); }
+.scope-key:not(.solo) span:first-child::before { border-top: 2px dashed var(--dim); }
+.scope-scale button { text-decoration: none; min-height: 2rem; }
+.scope, .scope-grid, .scope-track { min-width: 0; position: relative; }
+.scope-grid {
+    --minor: color-mix(in srgb, var(--rule) 34%, transparent);
+    --major: color-mix(in srgb, var(--rule) 70%, transparent);
+    background:
+        linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat,
+        linear-gradient(to right, var(--major) 1px, transparent 1px) 0 0 / 10% 100%,
+        linear-gradient(var(--major) 1px, transparent 1px) 0 0 / 100% 16.6667%,
+        linear-gradient(to right, var(--minor) 1px, transparent 1px) 0 0 / 2% 100%,
+        linear-gradient(var(--minor) 1px, transparent 1px) 0 0 / 100% 3.3333%;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+}
+.scope canvas { display: block; width: 100%; }
+.scope-grid .wave { height: clamp(9rem, 14vw, 15rem); }
+.scope-message:not(:empty) { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ground); }
+.scope-track { margin-top: 0.6rem; }
+.scope-track canvas { height: 2.75rem; }
+.scope-track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: ew-resize; }
+.scope-track input::-webkit-slider-thumb { appearance: none; width: 3px; height: 2.75rem; background: var(--bad); box-shadow: 0 0 0 1px var(--ground); }
+.scope-track input::-moz-range-thumb { width: 3px; height: 2.75rem; border-radius: 0; border: 1px solid var(--ground); background: var(--bad); }
+.scope-readout { color: var(--dim); margin-top: 0.3rem; }
+.scope-readout > span { flex: 1; white-space: nowrap; }
+.scope-readout select { min-height: 2rem; background: var(--ground); color: var(--ink); border: 0; cursor: pointer; }
+.scope-readout > span:last-child { text-align: right; }
+.home .hear .about { min-height: calc(40 * var(--u)); max-width: none; text-wrap: pretty; }
 .home .about[hidden] { display: none; }
+@container (max-width: 29rem) {
+    .home .sounds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .home .sounds button, .scope-scale button { padding-inline: 0.25rem; }
+    .home .sounds button::before { margin-right: 0.3rem; }
+    .scope-key { gap: 0.55rem; }
+    .scope-key span::before { width: 1rem; }
+}
+@container (max-width: 21rem) {
+    .home .sounds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scope-readout > span { flex: none; }
+}
+@media (pointer: coarse) {
+    .home .sounds button, .scope-scale button, .scope-readout select { min-height: 2.75rem; }
+}
 
 .set { display: grid; gap: calc(40 * var(--u)) var(--line); }
 .set li { display: grid; gap: var(--line); align-content: start; grid-template-rows: auto auto 1fr; }
@@ -124,7 +174,6 @@ body:has(.editor) .bar a[href="editor"] { text-decoration: none; }
 
 /* A finger needs 44 px. */
 @media (pointer: coarse) {
-    .sounds button { height: 2.75rem; min-width: 2.75rem; }
     .go, .ways a, .home :is(h3, .more, li > p) a, .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
     /* A link inside a sentence gets its 44 px from padding, so the lines of the sentence stay even. */
     .home :is(.about, .part > p:not(.more)) a { padding-block: 0.8rem; }
