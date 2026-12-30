@@ -107,6 +107,7 @@ public partial class HomeTests : BunitContext
         Assert.NotNull(section.QuerySelector("canvas[role=img][aria-label]"));
         Assert.NotNull(section.QuerySelector("input[type=range][aria-label]"));
         Assert.NotNull(section.QuerySelector("button[data-scale]"));
+        Assert.NotNull(section.QuerySelector("select[aria-label] option[value='0.5']"));
         var source = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Ssp.Web", "Pages", "Home.razor"));
         static string Scope(string html)
         {
